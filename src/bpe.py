@@ -29,7 +29,10 @@ def get_pair_counts(ids: list[int]) -> dict[tuple[int, int], int]:
 
     힌트: zip(ids, ids[1:])를 쓰면 인접 쌍을 순회할 수 있습니다.
     """
-    raise NotImplementedError("get_pair_counts를 구현하세요.")
+    counts: dict[tuple[int, int], int] = {}
+    for pair in zip(ids, ids[1:]):
+        counts[pair] = counts.get(pair, 0) + 1
+    return counts
 
 
 def merge_pair(ids: list[int], pair: tuple[int, int], new_id: int) -> list[int]:
@@ -45,7 +48,16 @@ def merge_pair(ids: list[int], pair: tuple[int, int], new_id: int) -> list[int]:
     - 왼쪽부터 훑으면서 매칭되면 두 칸을 건너뜁니다. 겹쳐서 치환하면 안 됩니다.
     - 입력 리스트를 제자리에서 수정하지 말고 새 리스트를 반환하세요.
     """
-    raise NotImplementedError("merge_pair를 구현하세요.")
+    result = []
+    i = 0
+    while i < len(ids):
+        if i + 1 < len(ids) and (ids[i], ids[i + 1]) == pair:
+            result.append(new_id)
+            i += 2
+        else:
+            result.append(ids[i])
+            i += 1
+    return result
 
 
 class BPETokenizer:
@@ -96,7 +108,28 @@ class BPETokenizer:
         self._init_special_tokens()
         ids = [b + BYTE_OFFSET for b in corpus.encode("utf-8")]
         while len(self.id_to_token) < self.vocab_size:
-            raise NotImplementedError("BPETokenizer.train의 병합 루프를 구현하세요.")
+            # 1) 인접 pair 빈도 세기 (없으면 종료)
+            counts = get_pair_counts(ids)
+            if not counts:
+                break
+
+            # 2) 가장 자주 나온 pair 선택 (동점이면 ID가 작은 쪽)
+            best_pair = max(counts, key=lambda p: (counts[p], -p[0], -p[1]))
+
+            # 3) 최고 빈도가 2 미만이면 더 합칠 의미가 없으므로 종료
+            if counts[best_pair] < 2:
+                break
+
+            # 4) 새 토큰 등록 (id_to_token, token_to_id, merges)
+            new_id = len(self.id_to_token)
+            new_token = self.id_to_token[best_pair[0]] + self.id_to_token[best_pair[1]]
+            self.id_to_token[new_id] = new_token
+            self.token_to_id[new_token] = new_id
+            self.merges.append(best_pair)
+
+            # 5) ids에서 best_pair를 new_id로 병합
+            ids = merge_pair(ids, best_pair, new_id)
+                
         return self
 
     def save(self, path):
