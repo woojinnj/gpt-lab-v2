@@ -13,14 +13,9 @@ LayerNorm은 **토큰 하나의 벡터 안에서** 평균과 분산을 구해 �
 그림 출처 · [Xiong et al., *On Layer Normalization in the Transformer Architecture* (2020), Figure 1](https://arxiv.org/pdf/2002.04745#page=2)
 
 | | (a) Post-LN | (b) Pre-LN |
-| --- | --- | --- |
-| **순전파 ↑** | $y = \text{LN}(x + F(x))$<br>잔차를 더한 뒤 결과를 정규화한다. | $y = x + F(\text{LN}(x))$<br>옆 가지의 입력을 정규화한 뒤 원래의 $x$에 더한다. |
-| **역전파 ↓** | $\text{LN}' \cdot (1 + \alpha)$<br>회색 경로를 따라가도 $\text{LN}$의 미분이 곱해진다. | $1 + \alpha$<br>$1$을 통해 기울기가 이전 $x$로 직접 전달된다. |
-
-> 직관적 단순화 표기: $F$는 어텐션·FFN, $1$은 잔차 직접 경로(항등항), $\alpha$는 옆 가지의 미분, $\text{LN}'$은 LayerNorm의 미분.
-
-- **Pre-LN** ($1 + \alpha$): 여러 층을 거슬러 곱해도 $1$이 남아 앞쪽 층까지 학습 신호가 전달되는 직통 경로가 유지된다.
-- **Post-LN** ($\text{LN}' \cdot (1 + \alpha)$): 괄호 바깥의 $\text{LN}'$이 층마다 거듭 곱해지므로, 층이 깊어질수록 이 값이 $1$보다 작으면 **기울기 소실**, $1$보다 크면 **기울기 폭주**로 이어질 수 있다.
+| --- | :---: | :---: |
+| **순전파 ↑** | $y = \text{LN}(x + F(x))$ | $y = x + F(\text{LN}(x))$ |
+| **역전파 ↓** | $\text{LN}' \cdot (1 + \alpha)$ | $1 + \alpha$ |
 
 ## 같은 조건에서 두 모델 학습시키기
 
