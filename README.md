@@ -15,9 +15,7 @@ LayerNorm은 **토큰 하나의 벡터 안에서** 평균과 분산을 구해 �
 | | (a) Post-LN | (b) Pre-LN |
 | --- | :---: | :---: |
 | **순전파 ↑** | $y = \text{LN}(x + F(x))$ | $y = x + F(\text{LN}(x))$ |
-| **역전파 ↓** | $\text{LN}' \cdot (1 + \alpha)$ | $1 + \alpha$ |
-
-> $x$로 미분하면: $x \to 1$, 옆 가지 $\to \alpha$, 바깥 $\text{LN} \to \text{LN}'$
+| **역전파 ↓** | $y' = \text{LN}'(x + F(x)) \cdot (1 + F'(x))$ | $y' = 1 + F'(\text{LN}(x)) \cdot \text{LN}'(x)$ |
 
 ## 같은 조건에서 두 모델 학습시키기
 
