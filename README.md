@@ -45,6 +45,8 @@ LayerNorm은 **토큰 하나의 벡터 안에서** 평균과 분산을 구해 �
 
 ---
 
+[발표자용 4분 대본](docs/presentation-script.md)
+
 <details>
 <summary>기존 과제 안내 · mini GPT LLM 구현</summary>
 
